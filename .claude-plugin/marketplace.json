@@ -1,6 +1,6 @@
 {
   "name": "claude-weekly-usage-mod",
-  "description": "Claude Code mod pacing your weekly usage limit day by day",
+  "description": "Claude Code mod that paces your weekly usage limit day by day, in a band above the prompt",
   "owner": { "name": "plecart" },
   "plugins": [{ "name": "weekly-usage", "source": "./" }]
 }
