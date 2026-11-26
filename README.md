@@ -1,0 +1,35 @@
+# claude-weekly-usage-mod
+
+A Claude Code mod that paces your **weekly usage limit** day by day, in a band above the prompt.
+
+![The band above the prompt](preview.png)
+
+The bar is your week, with a notch at each local midnight. It turns red once you are past today's budget.
+The figure places your weekly usage within today: 0 % at midnight, 100 % at the next one.
+Negative means earlier days were left unused; above 100 % means you are over today's budget.
+
+It only reads the usage Claude Code already reports: no network call, no token.
+It draws in the desktop app (and other graphical surfaces), not in the terminal.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install weekly-usage --marketplace plecart/claude-weekly-usage-mod
+```
+
+Answer `y` to add the marketplace, then pick a scope.
+
+From a shell:
+
+```sh
+claude plugin install weekly-usage --marketplace plecart/claude-weekly-usage-mod
+```
+
+In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with
+`plecart/claude-weekly-usage-mod`, then **Add plugin**.
+
+## License
+
+MIT

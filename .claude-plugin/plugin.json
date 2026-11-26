@@ -1,0 +1,1 @@
+{ "name": "weekly-usage", "version": "1.0.0", "description": "Band above the prompt pacing your weekly Claude usage limit day by day", "author": { "name": "plecart" }, "types": "./types/index.d.ts" }
