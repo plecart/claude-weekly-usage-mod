@@ -15,9 +15,15 @@ It draws in the desktop app (and other graphical surfaces), not in the terminal.
 
 The week is whatever your plan reports: the bar ends at your own reset time, whenever that is.
 
+## Data and permissions
+
+This is a mod: code that runs inside Claude Code with your permissions. It only reads the usage figures
+Claude Code reports and keeps them in memory. It reads no files, runs no processes, stores nothing on disk
+and sends nothing anywhere.
+
 ## Requirements
 
-- A Claude Code version that supports mods (plugins with UI modules).
+- A Claude Code version that supports mods: v2.1.286 or later in the desktop app.
 - A plan that reports a weekly (7-day) usage limit. Without one, nothing is shown.
 
 ## Install

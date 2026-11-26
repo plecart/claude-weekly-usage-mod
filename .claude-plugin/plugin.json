@@ -1,5 +1,6 @@
 {
   "name": "weekly-usage",
+  "displayName": "Weekly Usage",
   "version": "1.0.0",
   "description": "Claude Code mod that paces your weekly usage limit day by day, in a band above the prompt",
   "author": { "name": "plecart" },
@@ -7,5 +8,6 @@
   "homepage": "https://github.com/plecart/claude-weekly-usage-mod",
   "repository": "https://github.com/plecart/claude-weekly-usage-mod",
   "keywords": ["usage", "weekly-limit", "rate-limit", "mod"],
+  "icon": "./icon.png",
   "types": "./types/index.d.ts"
 }
