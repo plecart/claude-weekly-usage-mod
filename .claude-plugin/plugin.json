@@ -9,5 +9,14 @@
   "repository": "https://github.com/plecart/claude-weekly-usage-mod",
   "keywords": ["usage", "weekly-limit", "rate-limit", "mod"],
   "icon": "./icon.png",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "How the week is split into daily budgets. classic: by the clock, a notch at each local midnight. redistribution: at each local midnight, what is left of the week is shared among the days left.",
+      "options": ["classic", "redistribution"],
+      "default": "classic"
+    }
+  }
 }
