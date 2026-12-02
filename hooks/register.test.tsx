@@ -299,6 +299,7 @@ for (const c of CLASSIC_FILLS) {
     await $.session.measure(measured(c.used, RESETS_MONDAY_10))
 
     expect(await barSource($)).toBe(SVG_1_0_1.head + c.fill + SVG_1_0_1.notches)
+    expect(await drawn($, { type: 'Svg' })).toMatchObject({ props: { height: 6 } })
   })
 }
 
