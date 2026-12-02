@@ -260,12 +260,12 @@ for (const c of CLASSIC_FILLS) {
   })
 }
 
-// The ⓘ at the band's right end, after the figure and grey as it is, and the card that hovering it
-// alone reveals: the ⓘ and the card are all its keyed Box holds; the card is hidden in the tree,
-// placed above the band and anchored on its right.
+// The ⓘ at the band's right end, after the figure: a drawing whose alt reads the card. Hovering it
+// alone reveals the card, a dashed list with "Mode:" underlined: the ⓘ and the card are all its
+// keyed Box holds; the card is hidden in the tree, placed above the band and anchored on its right.
 const ABOUT: [Mode, string][] = [
   ['classic', 'The week is split by the clock, a notch at each midnight.'],
-  ['redistribution', 'At each midnight, what is left is shared among the days left.'],
+  ['redistribution', 'What is left is shared among the days left.'],
 ]
 
 for (const [mode, about] of ABOUT) {
@@ -276,19 +276,22 @@ for (const [mode, about] of ABOUT) {
     await $.session.measure(measured(50))
 
     const ui = await $.ui.mount(BAND)
-    const texts = (await ui.findAll({ type: 'Text' })).map(t => t.text)
+    const band = await ui.find({ type: 'Box' })
     const anchor = await ui.find({ type: 'Box', key: 'about' })
     await ui.unmount()
 
-    const lines = [`Mode: ${mode}`, about, "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
-    expect(texts.slice(1)).toEqual(['ⓘ', ...lines])
+    const lines = [about, "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+    expect(band?.children.at(-1)).toMatchObject({ props: { key: 'about' } })
     expect(anchor?.children).toMatchObject([
-      { type: 'Text', props: { dimColor: true }, children: ['ⓘ'] },
+      { type: 'Svg', props: { alt: `Mode: ${mode}. ${lines.join(' ')}` } },
       {
         type: 'Box',
         props: { position: 'absolute', bottom: 1, right: 0, display: 'none' },
         hover: { display: 'flex' },
-        children: lines.map(line => ({ type: 'Text', children: [line] })),
+        children: [
+          { type: 'Text', children: ['- ', { type: 'Text', props: { underline: true }, children: ['Mode:'] }, ` ${mode}`] },
+          ...lines.map(line => ({ type: 'Text', children: [`- ${line}`] })),
+        ],
       },
     ])
   })
