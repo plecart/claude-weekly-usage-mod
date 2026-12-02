@@ -36,7 +36,7 @@ box, then **Plugins**; in a terminal session, in the `/config` menu. Changing it
 
 ## Data and permissions
 
-This is a mod: code that runs inside Claude Code with your permissions. It only reads the usage figures
+This is a mod: code that runs inside Claude Code with your permissions. It reads the usage figures
 Claude Code reports. It runs no processes and sends nothing anywhere.
 In classic mode it keeps everything in memory and reads and writes no files. In redistribution mode it
 also keeps a single entry, your
