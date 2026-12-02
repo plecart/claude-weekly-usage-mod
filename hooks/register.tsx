@@ -47,7 +47,8 @@ const midnight = atom({ plugin: 'weekly-usage', key: 'midnight' } as const, null
 
 const toWeek = (limits: SessionRateLimit[]): Week | null => {
   const w = limits.find(l => l.kind === 'seven_day')
-  return w?.resetsAt ? { percentUsed: w.percentUsed, resetsAt: w.resetsAt } : null
+  // A reset that does not read as a date makes no week: the one held stays.
+  return w && Number.isFinite(Date.parse(w.resetsAt)) ? { percentUsed: w.percentUsed, resetsAt: w.resetsAt } : null
 }
 
 // Redistribution: today's usage at midnight. The reading in memory serves while the rule keeps it;
