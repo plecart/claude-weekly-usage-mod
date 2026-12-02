@@ -12,21 +12,21 @@ import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-
 import type { Week } from '../types'
 import { currentWeek, dayPct, endOfDay, layout, midnightFor } from './week'
 import type { Mode } from './week'
-import { VERSION } from './version'
+import { version } from './version'
 
-const BAR_W = 1000
-const BAR_H = 6
+const barWidth = 1000
+const barHeight = 6
 
 // Full-width grey track, green fill (red past the budget), a thin notch at each position (0 to 1).
 const barSvg = (percentUsed: number, isOver: boolean, positions: number[]): string => {
-  const fill = (Math.min(percentUsed, 100) / 100) * BAR_W
+  const fill = (Math.min(percentUsed, 100) / 100) * barWidth
   const notches = positions.map(f =>
-    `<rect x="${f * BAR_W - 1.5}" y="0" width="3" height="${BAR_H}" fill="#1f1f1f" fill-opacity="0.55"/>`,
+    `<rect x="${f * barWidth - 1.5}" y="0" width="3" height="${barHeight}" fill="#1f1f1f" fill-opacity="0.55"/>`,
   ).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BAR_W} ${BAR_H}" width="${BAR_W}" height="${BAR_H}" preserveAspectRatio="none">`
-    + `<clipPath id="r"><rect width="${BAR_W}" height="${BAR_H}" rx="${BAR_H / 2}"/></clipPath>`
-    + `<g clip-path="url(#r)"><rect width="${BAR_W}" height="${BAR_H}" fill="#8a8a8a" fill-opacity="0.3"/>`
-    + `<rect width="${fill}" height="${BAR_H}" fill="${isOver ? '#e5484d' : '#30a46c'}"/>${notches}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${barWidth} ${barHeight}" width="${barWidth}" height="${barHeight}" preserveAspectRatio="none">`
+    + `<clipPath id="r"><rect width="${barWidth}" height="${barHeight}" rx="${barHeight / 2}"/></clipPath>`
+    + `<g clip-path="url(#r)"><rect width="${barWidth}" height="${barHeight}" fill="#8a8a8a" fill-opacity="0.3"/>`
+    + `<rect width="${fill}" height="${barHeight}" fill="${isOver ? '#e5484d' : '#30a46c'}"/>${notches}</g></svg>`
 }
 
 // What each mode does, a line of the ⓘ's card: the manifest's description of the setting, shortened.
@@ -75,7 +75,7 @@ const noteMidnight = async ($: EngineInterface, mode: Mode, reported: Week | nul
 
 export const register: Register = (on, options) => {
   const mode: Mode = options.mode === 'redistribution' ? 'redistribution' : 'classic'
-  const card = [ABOUT[mode], "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+  const card = [ABOUT[mode], "Change it in the plugin's settings.", `Weekly Usage v${version}`]
   const cardAlt = `Mode: ${mode}. ${card.join(' ')}`
 
   // At each midnight, a new reading and a redraw: today's segment, hence the figure's reference, changes.
@@ -124,7 +124,7 @@ export const register: Register = (on, options) => {
     return (
       <Box flexDirection="row" alignItems="center" gap={1} width="100%">
         <Box flexGrow={1}>
-          <Svg source={barSvg(w.percentUsed, w.percentUsed > band.to, band.notches)} alt={`${Math.round(w.percentUsed)} % of the week used`} height={BAR_H} />
+          <Svg source={barSvg(w.percentUsed, w.percentUsed > band.to, band.notches)} alt={`${Math.round(w.percentUsed)} % of the week used`} height={barHeight} />
         </Box>
         <Box flexShrink={0}>
           <Text dimColor>{`${figure.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % / day`}</Text>

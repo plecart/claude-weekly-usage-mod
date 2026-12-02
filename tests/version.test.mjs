@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { VERSION } from '../hooks/version.ts'
+import { version } from '../hooks/version.ts'
 
 test('the card shows the version of the plugin manifest', () => {
   const manifest = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'))
-  assert.equal(VERSION, manifest.version)
+  assert.equal(version, manifest.version)
 })
