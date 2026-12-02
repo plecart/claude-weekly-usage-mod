@@ -28,12 +28,17 @@ const segmentAt = (resetsAt: string, now: number): Segment => ({
   to: weekPct(resetsAt, endOfDay(now)),
 })
 
+// The local midnights strictly after `start` and before `end`, as times.
+const midnightsBetween = (start: number, end: number): number[] => {
+  const out: number[] = []
+  for (let t = endOfDay(start); t < end; t = endOfDay(t)) out.push(t)
+  return out
+}
+
 // Positions (0 to 1) of the midnights within the week.
 const midnights = (resetsAt: string): number[] => {
   const start = weekStart(resetsAt)
-  const out: number[] = []
-  for (let t = endOfDay(start); t < Date.parse(resetsAt); t = endOfDay(t)) out.push((t - start) / WEEK_MS)
-  return out
+  return midnightsBetween(start, Date.parse(resetsAt)).map(t => (t - start) / WEEK_MS)
 }
 
 // Classic: the week split by the clock, a notch at each local midnight.
@@ -51,8 +56,7 @@ const redistribution = (w: Week, now: number, midnightPct: number): Layout => {
   const end = Date.parse(w.resetsAt)
   const pct = (t: number): number =>
     end > start ? midnightPct + ((100 - midnightPct) * (t - start)) / (end - start) : 100
-  const bounds = [midnightPct]
-  for (let t = endOfDay(start); t < end; t = endOfDay(t)) bounds.push(pct(t))
+  const bounds = [midnightPct, ...midnightsBetween(start, end).map(pct)]
   return {
     from: midnightPct,
     to: pct(Math.min(endOfDay(start), end)),
