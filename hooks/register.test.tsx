@@ -3,7 +3,9 @@ import type { ElementQuery, Engine, FoundElement, MockClock } from 'claude-code/
 import type { On, SessionRateLimit } from 'claude-code'
 
 import type { Midnight } from '../types'
+import { VERSION } from './version'
 import { localDay } from './week'
+import type { Mode } from './week'
 
 // A week reset on Monday 14 December 2026 at 00:00 local: Friday, Saturday and Sunday are left.
 const RESETS_AT = new Date(2026, 11, 14).toISOString()
@@ -255,5 +257,39 @@ for (const c of CLASSIC_FILLS) {
     await $.session.measure(measured(c.used, RESETS_MONDAY_10))
 
     expect(await barSource($)).toBe(SVG_1_0_1.head + c.fill + SVG_1_0_1.notches)
+  })
+}
+
+// The ⓘ at the band's right end, after the figure and grey as it is, and the card that hovering it
+// alone reveals: the ⓘ and the card are all its keyed Box holds; the card is hidden in the tree,
+// placed above the band and anchored on its right.
+const ABOUT: [Mode, string][] = [
+  ['classic', 'The week is split by the clock, a notch at each midnight.'],
+  ['redistribution', 'At each midnight, what is left is shared among the days left.'],
+]
+
+for (const [mode, about] of ABOUT) {
+  test(`the ⓘ shows the mode, how to change it and the version on hover: ${mode}`, { options: { mode } }, async ($, on) => {
+    mock.clock(on, { now: FRIDAY_15 })
+    store(on)
+    engine(on, 50)
+    await $.session.measure(measured(50))
+
+    const ui = await $.ui.mount(BAND)
+    const texts = (await ui.findAll({ type: 'Text' })).map(t => t.text)
+    const anchor = await ui.find({ type: 'Box', key: 'about' })
+    await ui.unmount()
+
+    const lines = [`Mode: ${mode}`, about, "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+    expect(texts.slice(1)).toEqual(['ⓘ', ...lines])
+    expect(anchor?.children).toMatchObject([
+      { type: 'Text', props: { dimColor: true }, children: ['ⓘ'] },
+      {
+        type: 'Box',
+        props: { position: 'absolute', bottom: 1, right: 0, display: 'none' },
+        hover: { display: 'flex' },
+        children: lines.map(line => ({ type: 'Text', children: [line] })),
+      },
+    ])
   })
 }

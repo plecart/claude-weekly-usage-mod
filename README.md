@@ -9,6 +9,7 @@ A Claude Code mod that paces your **weekly usage limit** day by day, in a band a
 The bar is your week, its notches split it into days. It turns red once you are past today's budget.
 The figure places your weekly usage within today's budget: 0 % at its start, 100 % at its end;
 above 100 % means you are over today's budget.
+Hover the ⓘ at the far right to see the current mode, how to change it and the installed version.
 
 It only reads the usage Claude Code already reports: no network call, no token.
 It draws in the desktop app (and other graphical surfaces), not in the terminal.
@@ -30,14 +31,15 @@ Redistribution needs your usage at midnight, which Claude Code does not keep: th
 If Claude Code is closed at midnight, it notes it the next time it runs, so usage made elsewhere in
 between (claude.ai, another computer) counts for the day before.
 
-The `mode` setting is a row of the `/config` menu of a Claude Code terminal session, also offered when
-the plugin is installed. Changing it reloads the mod.
+Change the `mode` setting in the plugin's settings: in the desktop app, click **+** next to the prompt
+box, then **Plugins**; in a terminal session, in the `/config` menu. Changing it reloads the mod.
 
 ## Data and permissions
 
 This is a mod: code that runs inside Claude Code with your permissions. It only reads the usage figures
-Claude Code reports and keeps them in memory. It runs no processes and sends nothing anywhere.
-In classic mode it reads and writes no files. In redistribution mode it keeps a single entry, your
+Claude Code reports. It runs no processes and sends nothing anywhere.
+In classic mode it keeps everything in memory and reads and writes no files. In redistribution mode it
+also keeps a single entry, your
 usage at the last local midnight with that day's date and the week's reset time, in its own local file
 under Claude Code's configuration folder.
 

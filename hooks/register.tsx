@@ -3,13 +3,15 @@
 // The `mode` setting places the budgets (./week.ts). classic: by the clock, a notch at each local
 // midnight, the figure negative when earlier days were left unused. redistribution: what was left
 // at midnight shared among the days left, the figure back to 0 % each midnight; the usage at
-// midnight is kept in the mod's store, which classic never reads nor writes.
+// midnight is kept in the mod's store, which classic never reads nor writes. At the right end, an
+// ⓘ whose hover shows the mode, how to change it and the installed version.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-code'
 
 import type { Week } from '../types'
 import { dayPct, endOfDay, layout, midnightFor } from './week'
 import type { Mode } from './week'
+import { VERSION } from './version'
 
 const BAR_W = 1000
 const BAR_H = 6
@@ -24,6 +26,12 @@ const barSvg = (percentUsed: number, isOver: boolean, positions: number[]): stri
     + `<clipPath id="r"><rect width="${BAR_W}" height="${BAR_H}" rx="${BAR_H / 2}"/></clipPath>`
     + `<g clip-path="url(#r)"><rect width="${BAR_W}" height="${BAR_H}" fill="#8a8a8a" fill-opacity="0.3"/>`
     + `<rect width="${fill}" height="${BAR_H}" fill="${isOver ? '#e5484d' : '#30a46c'}"/>${notches}</g></svg>`
+}
+
+// What each mode does, a line of the ⓘ's card: the manifest's description of the setting, shortened.
+const ABOUT: Record<Mode, string> = {
+  classic: 'The week is split by the clock, a notch at each midnight.',
+  redistribution: 'At each midnight, what is left is shared among the days left.',
 }
 
 const week = atom({ plugin: 'weekly-usage', key: 'week' } as const, null)
@@ -57,6 +65,7 @@ const noteMidnight = async ($: EngineInterface, mode: Mode, w: Week | null): Pro
 
 export const register: Register = (on, options) => {
   const mode: Mode = options.mode === 'redistribution' ? 'redistribution' : 'classic'
+  const card = [`Mode: ${mode}`, ABOUT[mode], "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
 
   // At each midnight, a new reading and a redraw: today's segment, hence the figure's reference, changes.
   let timer: Timer | undefined
@@ -107,6 +116,16 @@ export const register: Register = (on, options) => {
         </Box>
         <Box flexShrink={0}>
           <Text dimColor>{`${figure.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % / day`}</Text>
+        </Box>
+        {/* Hovering the ⓘ alone, its keyed Box, reveals the card: above the band, anchored on its right. */}
+        <Box key="about" flexShrink={0}>
+          <Text dimColor>ⓘ</Text>
+          <Box
+            position="absolute" bottom={1} right={0} display="none" hover={{ display: 'flex' }}
+            flexDirection="column" borderStyle="round" borderDimColor paddingX={1} backgroundColor="surface-1"
+          >
+            {card.map(line => <Text>{line}</Text>)}
+          </Box>
         </Box>
       </Box>
     )
