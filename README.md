@@ -11,7 +11,7 @@ The figure places your weekly usage within today's budget: 0 % at its start, 100
 above 100 % means you are over today's budget.
 Hover the ⓘ at the far right to see the current mode, how to change it and the installed version.
 
-It only reads the usage Claude Code already reports: no network call, no token.
+Its only source is the usage Claude Code already reports: no network call, no token.
 It draws in the desktop app (and other graphical surfaces), not in the terminal.
 
 The week is whatever your plan reports: the bar ends at your own reset time, whenever that is.
