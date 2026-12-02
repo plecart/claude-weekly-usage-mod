@@ -39,9 +39,9 @@ box, then **Plugins**; in a terminal session, in the `/config` menu. Changing it
 This is a mod: code that runs inside Claude Code with your permissions. It reads the usage figures
 Claude Code reports. It runs no processes and sends nothing anywhere.
 In classic mode it keeps everything in memory and reads and writes no files. In redistribution mode it
-also keeps a single entry, your
-usage at the last local midnight with that day's date and the week's reset time, in its own local file
-under Claude Code's configuration folder.
+also keeps a single entry, the day's starting usage (noted at midnight, or when first seen that day)
+with that day's date and the week's reset time, in its own local file under Claude Code's configuration
+folder.
 
 ## Requirements
 
