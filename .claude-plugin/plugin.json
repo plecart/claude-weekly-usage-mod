@@ -8,7 +8,7 @@
   "homepage": "https://github.com/plecart/claude-weekly-usage-mod",
   "repository": "https://github.com/plecart/claude-weekly-usage-mod",
   "keywords": ["usage", "weekly-limit", "rate-limit", "mod"],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "types": "./types/index.d.ts",
   "userConfig": {
     "mode": {

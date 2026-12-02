@@ -3,7 +3,7 @@ import type { ElementQuery, Engine, FoundElement, MockClock } from 'claude-code/
 import type { On, SessionRateLimit } from 'claude-code'
 
 import type { Midnight } from '../types'
-import { VERSION } from './version'
+import { version } from './version'
 import { localDay } from './week'
 import type { Mode } from './week'
 
@@ -322,7 +322,7 @@ for (const [mode, about] of ABOUT) {
     const anchor = await ui.find({ type: 'Box', key: 'about' })
     await ui.unmount()
 
-    const lines = [about, "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+    const lines = [about, "Change it in the plugin's settings.", `Weekly Usage v${version}`]
     expect(band?.children.at(-1)).toMatchObject({ props: { key: 'about' } })
     expect(anchor?.children).toMatchObject([
       { type: 'Svg', props: { alt: `Mode: ${mode}. ${lines.join(' ')}` } },
