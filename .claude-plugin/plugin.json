@@ -1,7 +1,7 @@
 {
   "name": "weekly-usage",
   "displayName": "Weekly Usage",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Claude Code mod that paces your weekly usage limit day by day, in a band above the prompt",
   "author": { "name": "plecart" },
   "license": "MIT",
