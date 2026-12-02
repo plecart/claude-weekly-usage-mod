@@ -32,6 +32,11 @@ for (const c of CLASSIC) {
   })
 }
 
+test('classic draws no notch at a reset that falls on midnight: one notch between each two days', () => {
+  const w: Week = { percentUsed: 42, resetsAt: MONDAY_0 }
+  expect(layout('classic', w, at(10, 15), 0).notches).toEqual([1, 2, 3, 4, 5, 6].map(k => k / 7))
+})
+
 // Redistribution, through the same steps as the band: the reading, the layout, the figure. The
 // table gives `from`, `budget` and `notches` in % of the week, as the criteria do; notches are drawn
 // from fractions of the bar.
