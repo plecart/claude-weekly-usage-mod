@@ -18,6 +18,10 @@ The week is whatever your plan reports: the bar ends at your own reset time, whe
 Once that time has passed, and until Claude Code reports the new week, the band shows the new week
 begun, at 0 % used.
 
+https://github.com/user-attachments/assets/2881b472-ff77-4f35-af5f-0659e3092794
+
+*The band in 21 seconds: your week, split into daily budgets.*
+
 ## Modes
 
 Two ways to split the week into daily budgets, set by the mod's `mode` setting:
