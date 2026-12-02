@@ -14,10 +14,10 @@ const SATURDAY = 12
 const round = (n: number): number => Math.round(n * 1e9) / 1e9
 const rounded = (ns: number[]): number[] => ns.map(round)
 
-// Classic mode, frozen from 1.0.1's segmentAt and midnights (× 100) before they moved, reset on Monday 10:00.
+// Classic mode, frozen from 1.0.1's segmentAt and midnights before they moved, reset on Monday 10:00.
 const CLASSIC_NOTCHES = [
-  8.333333333333332, 22.61904761904762, 36.904761904761905, 51.19047619047619,
-  65.47619047619048, 79.76190476190477, 94.04761904761905,
+  0.08333333333333333, 0.2261904761904762, 0.36904761904761907, 0.5119047619047619,
+  0.6547619047619048, 0.7976190476190477, 0.9404761904761905,
 ]
 const CLASSIC = [
   { name: 'Thursday 15:00, mid-week', now: at(10, 15), from: 36.904761904761905, to: 51.19047619047619 },
@@ -32,7 +32,9 @@ for (const c of CLASSIC) {
   })
 }
 
-// Redistribution, through the same steps as the band: the reading, the layout, the figure.
+// Redistribution, through the same steps as the band: the reading, the layout, the figure. The
+// table gives `from`, `budget` and `notches` in % of the week, as the criteria do; notches are drawn
+// from fractions of the bar.
 const reading = (resetsAt: string, now: number, percentUsed: number): Midnight =>
   ({ day: localDay(now), resetsAt, percentUsed })
 
@@ -78,9 +80,9 @@ for (const c of REDISTRIBUTION) {
     expect(round(band.from)).toBe(round(c.from))
     expect(round(band.to - band.from)).toBe(round(c.budget))
     expect(round(dayPct(w.percentUsed, band))).toBe(round(c.figure))
-    expect(rounded(band.notches)).toEqual(rounded(c.notches))
-    expect(band.notches.every(n => n > 0 && n < 100)).toBe(true)
-    if (band.from > 0) expect(band.notches).toContain(band.from)
+    expect(rounded(band.notches)).toEqual(rounded(c.notches.map(p => p / 100)))
+    expect(band.notches.every(f => f > 0 && f < 1)).toBe(true)
+    if (band.from > 0) expect(band.notches).toContain(band.from / 100)
   })
 }
 

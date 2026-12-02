@@ -14,11 +14,11 @@ import type { Mode } from './week'
 const BAR_W = 1000
 const BAR_H = 6
 
-// Full-width grey track, green fill (red past the budget), a thin notch at each position (% of the week).
+// Full-width grey track, green fill (red past the budget), a thin notch at each position (0 to 1).
 const barSvg = (percentUsed: number, isOver: boolean, positions: number[]): string => {
   const fill = (Math.min(percentUsed, 100) / 100) * BAR_W
-  const notches = positions.map(p =>
-    `<rect x="${(p / 100) * BAR_W - 1.5}" y="0" width="3" height="${BAR_H}" fill="#1f1f1f" fill-opacity="0.55"/>`,
+  const notches = positions.map(f =>
+    `<rect x="${f * BAR_W - 1.5}" y="0" width="3" height="${BAR_H}" fill="#1f1f1f" fill-opacity="0.55"/>`,
   ).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BAR_W} ${BAR_H}" width="${BAR_W}" height="${BAR_H}" preserveAspectRatio="none">`
     + `<clipPath id="r"><rect width="${BAR_W}" height="${BAR_H}" rx="${BAR_H / 2}"/></clipPath>`
@@ -34,13 +34,24 @@ const toWeek = (limits: SessionRateLimit[]): Week | null => {
   return w?.resetsAt ? { percentUsed: w.percentUsed, resetsAt: w.resetsAt } : null
 }
 
-// Redistribution: today's usage at midnight, stored again when the rule asks for a new reading.
+// Redistribution: today's usage at midnight. The reading in memory serves while the rule keeps it;
+// otherwise the store's, renewed there when the rule asks. A store that fails to read or write
+// leaves the new reading in memory alone, where a throw would have the engine skip this hook and
+// keep none: the figure would start again from 0 at each measure.
 // Declared here, not in `register`: the engine only lets `$` be passed to a top-level function.
 const noteMidnight = async ($: EngineInterface, mode: Mode, w: Week | null): Promise<void> => {
   if (mode !== 'redistribution' || !w) return
-  const stored = await $.store.get('midnight')
-  const m = midnightFor(stored, w, await $.clock.now())
-  if (m !== stored) await $.store.set('midnight', m)
+  const now = await $.clock.now()
+  const held = await read($, midnight)
+  let m = midnightFor(held, w, now)
+  if (m === held) return
+  try {
+    const stored = await $.store.get('midnight')
+    m = midnightFor(stored, w, now)
+    if (m !== stored) await $.store.set('midnight', m)
+  } catch {
+    // Read or write failed: `m` is a new reading of usage now, kept in memory alone.
+  }
   await update($, midnight, () => m)
 }
 
@@ -55,7 +66,7 @@ export const register: Register = (on, options) => {
     const w = toWeek((await $.session.usage()).rateLimits)
     if (w) await update($, week, () => w)
 
-    // Scheduled before the store calls: one that fails cannot keep the timer from being set.
+    // Scheduled before the reading: a call that fails there cannot keep the timer from being set.
     const schedule = async () => {
       const now = await $.clock.now()
       timer = $.clock.after(endOfDay(now) - now + 1000, async () => {
