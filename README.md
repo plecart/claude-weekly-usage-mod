@@ -6,20 +6,39 @@ A Claude Code mod that paces your **weekly usage limit** day by day, in a band a
 
 *Screenshot taken with a French locale: the figure reads "% / day", formatted for your own locale.*
 
-The bar is your week, with a notch at each local midnight. It turns red once you are past today's budget.
-The figure places your weekly usage within today: 0 % at midnight, 100 % at the next one.
-Negative means earlier days were left unused; above 100 % means you are over today's budget.
+The bar is your week, its notches split it into days. It turns red once you are past today's budget.
+The figure places your weekly usage within today's budget: 0 % at its start, 100 % at its end;
+above 100 % means you are over today's budget.
 
 It only reads the usage Claude Code already reports: no network call, no token.
 It draws in the desktop app (and other graphical surfaces), not in the terminal.
 
 The week is whatever your plan reports: the bar ends at your own reset time, whenever that is.
 
+## Modes
+
+Two ways to split the week into daily budgets, set by the mod's `mode` setting:
+
+- **classic** (default): the week is split by the clock, one day per notch, a notch at each local
+  midnight. Negative means earlier days were left unused.
+- **redistribution**: at each local midnight, what is left of the week is shared among the days left
+  until the reset, in proportion to their length (the last, partial day counts its hours). The
+  figure starts again from 0 % each midnight and is never negative: past days are neither a debt nor
+  a credit. The notches of past days are gone.
+
+Redistribution needs your usage at midnight, which Claude Code does not keep: the mod notes it itself.
+If Claude Code is closed at midnight, it notes it the next time it runs, so usage made elsewhere in
+between (claude.ai, another computer) counts for the day before.
+
+The `mode` setting is a row of the `/config` menu of a Claude Code terminal session, also offered when
+the plugin is installed. Changing it reloads the mod.
+
 ## Data and permissions
 
 This is a mod: code that runs inside Claude Code with your permissions. It only reads the usage figures
-Claude Code reports and keeps them in memory. It reads no files, runs no processes, stores nothing on disk
-and sends nothing anywhere.
+Claude Code reports and keeps them in memory. It runs no processes and sends nothing anywhere.
+In classic mode it reads and writes no files. In redistribution mode it keeps a single value, your
+usage at the last local midnight, in its own local file under Claude Code's configuration folder.
 
 ## Requirements
 

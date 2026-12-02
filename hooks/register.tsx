@@ -1,47 +1,24 @@
-// Weekly usage band: the week split by a notch at each local midnight.
-// The figure places the week's usage within today's segment: 0 % at its start (midnight),
-// 100 % at its end; negative when earlier days were left unused, above 100 % when over budget.
+// Weekly usage band: the week as a bar split into daily budgets by notches, and a figure placing
+// the week's usage within today's budget: 0 % at its start, 100 % at its end, above 100 % when over.
+// The `mode` setting places the budgets (./week.ts). classic: by the clock, a notch at each local
+// midnight, the figure negative when earlier days were left unused. redistribution: what was left
+// at midnight shared among the days left, the figure back to 0 % each midnight; the usage at
+// midnight is kept in the mod's store, which classic never reads nor writes.
 import { atom, read, update } from 'claude-code'
-import type { Register, SessionRateLimit, Timer } from 'claude-code'
+import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-code'
 
 import type { Week } from '../types'
-
-const DAYS = 7
-const DAY_MS = 86_400_000
+import { dayPct, endOfDay, layout, midnightFor } from './week'
+import type { Mode } from './week'
 
 const BAR_W = 1000
 const BAR_H = 6
 
-// Days are local calendar days: the week (reset − 7 d → reset) starts and ends
-// with a partial day, and the budget follows the time elapsed until midnight.
-const WEEK_MS = DAYS * DAY_MS
-const startOfDay = (t: number): number => new Date(t).setHours(0, 0, 0, 0)
-const endOfDay = (t: number): number => new Date(t).setHours(24, 0, 0, 0)
-const weekStart = (resetsAt: string): number => Date.parse(resetsAt) - WEEK_MS
-
-// Share of the week (%) elapsed at time `t`.
-const weekPct = (resetsAt: string, t: number): number =>
-  (Math.min(Math.max(t - weekStart(resetsAt), 0), WEEK_MS) / WEEK_MS) * 100
-
-// Segment of the calendar day of `now`, in % of the week: [midnight, next midnight] clamped to the week.
-const segmentAt = (resetsAt: string, now: number): { from: number; to: number } => ({
-  from: weekPct(resetsAt, startOfDay(now)),
-  to: weekPct(resetsAt, endOfDay(now)),
-})
-
-// Positions (0 to 1) of the midnights within the week.
-const midnights = (resetsAt: string): number[] => {
-  const start = weekStart(resetsAt)
-  const out: number[] = []
-  for (let t = endOfDay(start); t < Date.parse(resetsAt); t = endOfDay(t)) out.push((t - start) / WEEK_MS)
-  return out
-}
-
-// Full-width grey track, green fill (red past the budget), a thin notch per midnight.
-const barSvg = (percentUsed: number, isOver: boolean, resetsAt: string): string => {
+// Full-width grey track, green fill (red past the budget), a thin notch at each position (% of the week).
+const barSvg = (percentUsed: number, isOver: boolean, positions: number[]): string => {
   const fill = (Math.min(percentUsed, 100) / 100) * BAR_W
-  const notches = midnights(resetsAt).map(f =>
-    `<rect x="${f * BAR_W - 1.5}" y="0" width="3" height="${BAR_H}" fill="#1f1f1f" fill-opacity="0.55"/>`,
+  const notches = positions.map(p =>
+    `<rect x="${(p / 100) * BAR_W - 1.5}" y="0" width="3" height="${BAR_H}" fill="#1f1f1f" fill-opacity="0.55"/>`,
   ).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BAR_W} ${BAR_H}" width="${BAR_W}" height="${BAR_H}" preserveAspectRatio="none">`
     + `<clipPath id="r"><rect width="${BAR_W}" height="${BAR_H}" rx="${BAR_H / 2}"/></clipPath>`
@@ -50,36 +27,53 @@ const barSvg = (percentUsed: number, isOver: boolean, resetsAt: string): string 
 }
 
 const week = atom({ plugin: 'weekly-usage', key: 'week' } as const, null)
+const midnight = atom({ plugin: 'weekly-usage', key: 'midnight' } as const, null)
 
 const toWeek = (limits: SessionRateLimit[]): Week | null => {
   const w = limits.find(l => l.kind === 'seven_day')
   return w?.resetsAt ? { percentUsed: w.percentUsed, resetsAt: w.resetsAt } : null
 }
 
-export const register: Register = on => {
-  // Redraw at each midnight: today's segment, hence the figure's reference, changes.
-  let midnight: Timer | undefined
+// Redistribution: today's usage at midnight, stored again when the rule asks for a new reading.
+// Declared here, not in `register`: the engine only lets `$` be passed to a top-level function.
+const noteMidnight = async ($: EngineInterface, mode: Mode, w: Week | null): Promise<void> => {
+  if (mode !== 'redistribution' || !w) return
+  const stored = await $.store.get('midnight')
+  const m = midnightFor(stored, w, await $.clock.now())
+  if (m !== stored) await $.store.set('midnight', m)
+  await update($, midnight, () => m)
+}
+
+export const register: Register = (on, options) => {
+  const mode: Mode = options.mode === 'redistribution' ? 'redistribution' : 'classic'
+
+  // At each midnight, a new reading and a redraw: today's segment, hence the figure's reference, changes.
+  let timer: Timer | undefined
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     const w = toWeek((await $.session.usage()).rateLimits)
     if (w) await update($, week, () => w)
 
+    // Scheduled before the store calls: one that fails cannot keep the timer from being set.
     const schedule = async () => {
       const now = await $.clock.now()
-      midnight = $.clock.after(endOfDay(now) - now + 1000, () => {
+      timer = $.clock.after(endOfDay(now) - now + 1000, async () => {
         $.ui.invalidate('ui.render')
         void schedule()
+        await noteMidnight($, mode, await read($, week))
       })
     }
-    midnight?.cancel()
+    timer?.cancel()
     await schedule()
+    await noteMidnight($, mode, w)
     return result
   })
 
   on('session.measure', async ($, e, next) => {
     const w = toWeek(e.rateLimits)
     if (w) await update($, week, () => w)
+    await noteMidnight($, mode, w)
     return next(e)
   })
 
@@ -87,18 +81,21 @@ export const register: Register = on => {
     const w = await read($, week)
     if (!w || e.props.hasSurvey || e.surface === 'terminal') return next(e)
 
-    const { from, to } = segmentAt(w.resetsAt, await $.clock.now())
-    const dayPct = ((w.percentUsed - from) / Math.max(to - from, 0.1)) * 100
+    // Between midnight and the timer, the stored reading is yesterday's: recomputed, not written.
+    const now = await $.clock.now()
+    const midnightPct = mode === 'redistribution' ? midnightFor(await read($, midnight), w, now).percentUsed : 0
+    const band = layout(mode, w, now, midnightPct)
+    const figure = dayPct(w.percentUsed, band)
 
     const { Box, Svg, Text } = $.ui.resolve(e)
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1} width="100%">
         <Box flexGrow={1}>
-          <Svg source={barSvg(w.percentUsed, w.percentUsed > to, w.resetsAt)} alt={`${Math.round(w.percentUsed)} % of the week used`} height={BAR_H} />
+          <Svg source={barSvg(w.percentUsed, w.percentUsed > band.to, band.notches)} alt={`${Math.round(w.percentUsed)} % of the week used`} height={BAR_H} />
         </Box>
         <Box flexShrink={0}>
-          <Text dimColor>{`${dayPct.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % / day`}</Text>
+          <Text dimColor>{`${figure.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % / day`}</Text>
         </Box>
       </Box>
     )
