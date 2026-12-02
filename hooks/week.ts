@@ -18,6 +18,15 @@ const startOfDay = (t: number): number => new Date(t).setHours(0, 0, 0, 0)
 export const endOfDay = (t: number): number => new Date(t).setHours(24, 0, 0, 0)
 const weekStart = (resetsAt: string): number => Date.parse(resetsAt) - WEEK_MS
 
+// The week as it stands at `now`: past its reset, and until Claude Code reports again, the week
+// that has begun since, at 0 % used (issue #3). An unreadable `resetsAt` is kept as reported.
+export const currentWeek = (w: Week, now: number): Week => {
+  const reset = Date.parse(w.resetsAt)
+  if (!(now >= reset)) return w
+  const weeks = Math.floor((now - reset) / WEEK_MS) + 1
+  return { percentUsed: 0, resetsAt: new Date(reset + weeks * WEEK_MS).toISOString() }
+}
+
 // Share of the week (%) elapsed at time `t`.
 const weekPct = (resetsAt: string, t: number): number =>
   (Math.min(Math.max(t - weekStart(resetsAt), 0), WEEK_MS) / WEEK_MS) * 100
@@ -49,13 +58,11 @@ const classic = (w: Week, now: number): Layout => ({
 
 // Redistribution: what was left at midnight (`midnightPct` → 100) shared among the days left,
 // from today's midnight to the reset, in proportion to their length; a notch at the reading and
-// at each midnight left. A week already reset but not yet reported again leaves no day: what is
-// left is today's.
+// at each midnight left.
 const redistribution = (w: Week, now: number, midnightPct: number): Layout => {
   const start = Math.max(startOfDay(now), weekStart(w.resetsAt))
   const end = Date.parse(w.resetsAt)
-  const pct = (t: number): number =>
-    end > start ? midnightPct + ((100 - midnightPct) * (t - start)) / (end - start) : 100
+  const pct = (t: number): number => midnightPct + ((100 - midnightPct) * (t - start)) / (end - start)
   const bounds = [midnightPct, ...midnightsBetween(start, end).map(pct)]
   return {
     from: midnightPct,
@@ -66,7 +73,8 @@ const redistribution = (w: Week, now: number, midnightPct: number): Layout => {
 
 const LAYOUTS: Record<Mode, (w: Week, now: number, midnightPct: number) => Layout> = { classic, redistribution }
 
-// Today's budget and the notches; `midnightPct` (usage at midnight) is redistribution's.
+// Today's budget and the notches; `midnightPct` (usage at midnight) is redistribution's. `w` is the
+// week as it stands at `now` (`currentWeek`): its reset is still ahead.
 export const layout = (mode: Mode, w: Week, now: number, midnightPct: number): Layout =>
   LAYOUTS[mode](w, now, midnightPct)
 

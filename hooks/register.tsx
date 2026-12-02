@@ -3,13 +3,14 @@
 // The `mode` setting places the budgets (./week.ts). classic: by the clock, a notch at each local
 // midnight, the figure negative when earlier days were left unused. redistribution: what was left
 // at midnight shared among the days left, the figure back to 0 % each midnight; the usage at
-// midnight is kept in the mod's store, which classic never reads nor writes. At the right end, an
+// midnight is kept in the mod's store, which classic never reads nor writes. Past the reset, until
+// Claude Code reports again, both modes take the new week begun, at 0 % used. At the right end, an
 // ⓘ whose hover shows the mode, how to change it and the installed version.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-code'
 
 import type { Week } from '../types'
-import { dayPct, endOfDay, layout, midnightFor } from './week'
+import { currentWeek, dayPct, endOfDay, layout, midnightFor } from './week'
 import type { Mode } from './week'
 import { VERSION } from './version'
 
@@ -54,9 +55,10 @@ const toWeek = (limits: SessionRateLimit[]): Week | null => {
 // leaves the new reading in memory alone, where a throw would have the engine skip this hook and
 // keep none: the figure would start again from 0 at each measure.
 // Declared here, not in `register`: the engine only lets `$` be passed to a top-level function.
-const noteMidnight = async ($: EngineInterface, mode: Mode, w: Week | null): Promise<void> => {
-  if (mode !== 'redistribution' || !w) return
+const noteMidnight = async ($: EngineInterface, mode: Mode, reported: Week | null): Promise<void> => {
+  if (mode !== 'redistribution' || !reported) return
   const now = await $.clock.now()
+  const w = currentWeek(reported, now)
   const held = await read($, midnight)
   let m = midnightFor(held, w, now)
   if (m === held) return
@@ -106,11 +108,12 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const w = await read($, week)
-    if (!w || e.props.hasSurvey || e.surface === 'terminal') return next(e)
+    const reported = await read($, week)
+    if (!reported || e.props.hasSurvey || e.surface === 'terminal') return next(e)
 
     // Between midnight and the timer, the stored reading is yesterday's: recomputed, not written.
     const now = await $.clock.now()
+    const w = currentWeek(reported, now)
     const midnightPct = mode === 'redistribution' ? midnightFor(await read($, midnight), w, now).percentUsed : 0
     const band = layout(mode, w, now, midnightPct)
     const figure = dayPct(w.percentUsed, band)

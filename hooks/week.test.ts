@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Midnight, Week } from '../types'
-import { dayPct, layout, localDay, midnightFor } from './week'
+import { currentWeek, dayPct, layout, localDay, midnightFor } from './week'
 
 // Weeks built in local time, in December 2026: no daylight-saving change in them.
 const at = (day: number, hour = 0): number => new Date(2026, 11, day, hour).getTime()
@@ -37,6 +37,20 @@ test('classic draws no notch at a reset that falls on midnight: one notch betwee
   expect(layout('classic', w, at(10, 15), 0).notches).toEqual([1, 2, 3, 4, 5, 6].map(k => k / 7))
 })
 
+// The week as it stands: rolled on by whole weeks once its reset is reached, kept as reported before.
+const CURRENT = [
+  { name: 'the instant of the reset: the next week', resetsAt: MONDAY_0, now: at(14), expected: { percentUsed: 0, resetsAt: new Date(2026, 11, 21).toISOString() } },
+  { name: 'two weeks and a day past the reset: the third week', resetsAt: MONDAY_0, now: at(29), expected: { percentUsed: 0, resetsAt: new Date(2027, 0, 4).toISOString() } },
+  { name: 'a millisecond before the reset: kept', resetsAt: MONDAY_0, now: at(14) - 1, expected: { percentUsed: 87, resetsAt: MONDAY_0 } },
+  { name: 'an unreadable reset: kept', resetsAt: 'soon', now: at(14), expected: { percentUsed: 87, resetsAt: 'soon' } },
+]
+
+for (const c of CURRENT) {
+  test(`the current week: ${c.name}`, () => {
+    expect(currentWeek({ percentUsed: 87, resetsAt: c.resetsAt }, c.now)).toEqual(c.expected)
+  })
+}
+
 // Redistribution, through the same steps as the band: the reading, the layout, the figure. The
 // table gives `from`, `budget` and `notches` in % of the week, as the criteria do; notches are drawn
 // from fractions of the bar.
@@ -68,11 +82,6 @@ const REDISTRIBUTION = [
     name: 'usage below the stored reading: a new reading, never a negative figure',
     resetsAt: MONDAY_0, now: at(FRIDAY, 15), used: 20, stored: reading(MONDAY_0, at(FRIDAY), 30),
     from: 20, budget: 80 / 3, figure: 0, notches: [20, 20 + 80 / 3, 20 + 160 / 3],
-  },
-  {
-    name: 'a week already reset, not yet reported again: what is left is today\'s',
-    resetsAt: MONDAY_0, now: at(14, 8), used: 60, stored: undefined,
-    from: 60, budget: 40, figure: 0, notches: [60],
   },
 ]
 
