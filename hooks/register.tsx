@@ -31,8 +31,15 @@ const barSvg = (percentUsed: number, isOver: boolean, positions: number[]): stri
 // What each mode does, a line of the ⓘ's card: the manifest's description of the setting, shortened.
 const ABOUT: Record<Mode, string> = {
   classic: 'The week is split by the clock, a notch at each midnight.',
-  redistribution: 'At each midnight, what is left is shared among the days left.',
+  redistribution: 'What is left is shared among the days left.',
 }
+
+// The ⓘ, drawn rather than typed: the glyph renders pixelated. Its grey reads on light and dark themes.
+const INFO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">'
+  + '<circle cx="8" cy="8" r="7" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>'
+  + '<rect x="7.25" y="7" width="1.5" height="5" rx="0.75" fill="#8a8a8a"/>'
+  + '<circle cx="8" cy="4.6" r="1" fill="#8a8a8a"/></svg>'
+const INFO_PX = 14
 
 const week = atom({ plugin: 'weekly-usage', key: 'week' } as const, null)
 const midnight = atom({ plugin: 'weekly-usage', key: 'midnight' } as const, null)
@@ -65,7 +72,8 @@ const noteMidnight = async ($: EngineInterface, mode: Mode, w: Week | null): Pro
 
 export const register: Register = (on, options) => {
   const mode: Mode = options.mode === 'redistribution' ? 'redistribution' : 'classic'
-  const card = [`Mode: ${mode}`, ABOUT[mode], "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+  const card = [ABOUT[mode], "Change it in the plugin's settings.", `Weekly Usage v${VERSION}`]
+  const cardAlt = `Mode: ${mode}. ${card.join(' ')}`
 
   // At each midnight, a new reading and a redraw: today's segment, hence the figure's reference, changes.
   let timer: Timer | undefined
@@ -119,12 +127,13 @@ export const register: Register = (on, options) => {
         </Box>
         {/* Hovering the ⓘ alone, its keyed Box, reveals the card: above the band, anchored on its right. */}
         <Box key="about" flexShrink={0}>
-          <Text dimColor>ⓘ</Text>
+          <Svg source={INFO_SVG} alt={cardAlt} width={INFO_PX} height={INFO_PX} />
           <Box
             position="absolute" bottom={1} right={0} display="none" hover={{ display: 'flex' }}
             flexDirection="column" borderStyle="round" borderDimColor paddingX={1} backgroundColor="surface-1"
           >
-            {card.map(line => <Text>{line}</Text>)}
+            <Text>{'- '}<Text underline>Mode:</Text>{` ${mode}`}</Text>
+            {card.map(line => <Text>{`- ${line}`}</Text>)}
           </Box>
         </Box>
       </Box>
