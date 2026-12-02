@@ -108,6 +108,25 @@ test('classic mode never reads nor writes the store', async ($, on) => {
   expect(calls).toEqual([])
 })
 
+// Issue #3: past the reset, until Claude Code reports the new week, the band shows that week begun,
+// at 0 % used. Tuesday 09:00 in the week from Monday 14 December: classic is a day behind, -100 %;
+// redistribution starts today from 0 %.
+const TUESDAY_9 = new Date(2026, 11, 15, 9).getTime()
+const AFTER_RESET: [Mode, number][] = [['classic', -100], ['redistribution', 0]]
+
+for (const [mode, expected] of AFTER_RESET) {
+  test(`past the reset, not yet reported again, the band shows the new week at 0 % used: ${mode}`, { options: { mode } }, async ($, on) => {
+    mock.clock(on, { now: TUESDAY_9 })
+    store(on)
+    engine(on, 87)
+
+    await $.session.start(START)
+
+    expect(await figure($)).toBe(expected)
+    expect((await bar($)).fill).toBe(0)
+  })
+}
+
 test('redistribution notes the usage at session start when no reading is stored', REDISTRIBUTION, async ($, on) => {
   mock.clock(on, { now: FRIDAY_15 })
   const stored = store(on)

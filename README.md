@@ -15,6 +15,8 @@ Its only source is the usage Claude Code already reports: no network call, no to
 It draws in the desktop app (and other graphical surfaces), not in the terminal.
 
 The week is whatever your plan reports: the bar ends at your own reset time, whenever that is.
+Once that time has passed, and until Claude Code reports the new week, the band shows the new week
+begun, at 0 % used.
 
 ## Modes
 
