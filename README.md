@@ -37,8 +37,9 @@ the plugin is installed. Changing it reloads the mod.
 
 This is a mod: code that runs inside Claude Code with your permissions. It only reads the usage figures
 Claude Code reports and keeps them in memory. It runs no processes and sends nothing anywhere.
-In classic mode it reads and writes no files. In redistribution mode it keeps a single value, your
-usage at the last local midnight, in its own local file under Claude Code's configuration folder.
+In classic mode it reads and writes no files. In redistribution mode it keeps a single entry, your
+usage at the last local midnight with that day's date and the week's reset time, in its own local file
+under Claude Code's configuration folder.
 
 ## Requirements
 
