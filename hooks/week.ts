@@ -3,7 +3,8 @@ import type { Midnight, Week } from '../types'
 
 export type Mode = 'classic' | 'redistribution'
 
-// Today's budget [from, to] and where the bar's notches fall.
+// Today's budget [from, to], in % of the week, and where the bar's notches fall, in fractions of it
+// (0 to 1): 1.0.1's units, so classic draws its notches to the character.
 type Segment = { from: number; to: number }
 type Layout = Segment & { notches: number[] }
 
@@ -38,7 +39,7 @@ const midnights = (resetsAt: string): number[] => {
 // Classic: the week split by the clock, a notch at each local midnight.
 const classic = (w: Week, now: number): Layout => ({
   ...segmentAt(w.resetsAt, now),
-  notches: midnights(w.resetsAt).map(f => f * 100),
+  notches: midnights(w.resetsAt),
 })
 
 // Redistribution: what was left at midnight (`midnightPct` → 100) shared among the days left,
@@ -50,18 +51,18 @@ const redistribution = (w: Week, now: number, midnightPct: number): Layout => {
   const end = Date.parse(w.resetsAt)
   const pct = (t: number): number =>
     end > start ? midnightPct + ((100 - midnightPct) * (t - start)) / (end - start) : 100
-  const notches = [midnightPct]
-  for (let t = endOfDay(start); t < end; t = endOfDay(t)) notches.push(pct(t))
+  const bounds = [midnightPct]
+  for (let t = endOfDay(start); t < end; t = endOfDay(t)) bounds.push(pct(t))
   return {
     from: midnightPct,
     to: pct(Math.min(endOfDay(start), end)),
-    notches: notches.filter(p => p > 0 && p < 100),
+    notches: bounds.map(p => p / 100).filter(f => f > 0 && f < 1),
   }
 }
 
 const LAYOUTS: Record<Mode, (w: Week, now: number, midnightPct: number) => Layout> = { classic, redistribution }
 
-// Today's budget and the notches, in % of the week; `midnightPct` (usage at midnight) is redistribution's.
+// Today's budget and the notches; `midnightPct` (usage at midnight) is redistribution's.
 export const layout = (mode: Mode, w: Week, now: number, midnightPct: number): Layout =>
   LAYOUTS[mode](w, now, midnightPct)
 
