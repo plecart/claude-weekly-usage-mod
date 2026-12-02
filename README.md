@@ -18,7 +18,7 @@ The week is whatever your plan reports: the bar ends at your own reset time, whe
 Once that time has passed, and until Claude Code reports the new week, the band shows the new week
 begun, at 0 % used.
 
-https://github.com/user-attachments/assets/2881b472-ff77-4f35-af5f-0659e3092794
+https://github.com/user-attachments/assets/162cc316-6850-4278-b569-05f7437f756d
 
 *The band in 21 seconds: your week, split into daily budgets.*
 
