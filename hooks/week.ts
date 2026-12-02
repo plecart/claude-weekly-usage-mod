@@ -19,10 +19,10 @@ export const endOfDay = (t: number): number => new Date(t).setHours(24, 0, 0, 0)
 const weekStart = (resetsAt: string): number => Date.parse(resetsAt) - WEEK_MS
 
 // The week as it stands at `now`: past its reset, and until Claude Code reports again, the week
-// that has begun since, at 0 % used (issue #3). An unreadable `resetsAt` is kept as reported.
+// that has begun since, at 0 % used (issue #3). `resetsAt` reads as a date: `toWeek` keeps no other.
 export const currentWeek = (w: Week, now: number): Week => {
   const reset = Date.parse(w.resetsAt)
-  if (!(now >= reset)) return w
+  if (now < reset) return w
   const weeks = Math.floor((now - reset) / WEEK_MS) + 1
   return { percentUsed: 0, resetsAt: new Date(reset + weeks * WEEK_MS).toISOString() }
 }
@@ -104,7 +104,7 @@ const isMidnight = (v: unknown): v is Midnight => {
 // not gone below it (an early reset); otherwise usage now becomes the new reading.
 export const midnightFor = (stored: unknown, w: Week, now: number): Midnight => {
   const day = localDay(now)
-  return isMidnight(stored) && stored.day === day && stored.resetsAt === w.resetsAt
+  return isMidnight(stored) && stored.day === day && Date.parse(stored.resetsAt) === Date.parse(w.resetsAt)
     && w.percentUsed >= stored.percentUsed
     ? stored
     : { day, resetsAt: w.resetsAt, percentUsed: w.percentUsed }

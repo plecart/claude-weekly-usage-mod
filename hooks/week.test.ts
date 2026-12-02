@@ -42,7 +42,6 @@ const CURRENT = [
   { name: 'the instant of the reset: the next week', resetsAt: MONDAY_0, now: at(14), expected: { percentUsed: 0, resetsAt: new Date(2026, 11, 21).toISOString() } },
   { name: 'two weeks and a day past the reset: the third week', resetsAt: MONDAY_0, now: at(29), expected: { percentUsed: 0, resetsAt: new Date(2027, 0, 4).toISOString() } },
   { name: 'a millisecond before the reset: kept', resetsAt: MONDAY_0, now: at(14) - 1, expected: { percentUsed: 87, resetsAt: MONDAY_0 } },
-  { name: 'an unreadable reset: kept', resetsAt: 'soon', now: at(14), expected: { percentUsed: 87, resetsAt: 'soon' } },
 ]
 
 for (const c of CURRENT) {
@@ -115,6 +114,12 @@ const TODAY: Midnight = { day: localDay(NOW), resetsAt: MONDAY_0, percentUsed: 1
 
 test('the reading of the day is kept', () => {
   expect(midnightFor(TODAY, WEEK, NOW)).toBe(TODAY)
+})
+
+// The week rolled on past its reset writes it with toISOString; Claude Code may not.
+test('the reading of the day is kept when its reset is the same instant written otherwise', () => {
+  const stored = { ...TODAY, resetsAt: MONDAY_0.replace('.000Z', 'Z') }
+  expect(midnightFor(stored, WEEK, NOW)).toBe(stored)
 })
 
 const REPLACED: [string, unknown][] = [

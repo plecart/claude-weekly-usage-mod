@@ -127,6 +127,29 @@ for (const [mode, expected] of AFTER_RESET) {
   })
 }
 
+// The reading noted past the reset is the new week's 0 %: at the first report of that week, today's
+// budget still starts from it. A week from Monday 14 to 21; on Tuesday, today is a sixth of what is left.
+test('past the reset, redistribution notes 0 % for the new week and keeps it at its first report', REDISTRIBUTION, async ($, on) => {
+  mock.clock(on, { now: TUESDAY_9 })
+  store(on)
+  engine(on, 87)
+
+  await $.session.start(START)
+  await $.session.measure(measured(2, new Date(2026, 11, 21).toISOString()))
+
+  expect(await figure($)).toBe(12)
+})
+
+test('a report whose reset cannot be read leaves the week as it was', async ($, on) => {
+  mock.clock(on, { now: FRIDAY_15 })
+  engine(on, 50)
+
+  await $.session.measure(measured(50))
+  await $.session.measure(measured(60, 'soon'))
+
+  expect(await figure($)).toBe(-50)
+})
+
 test('redistribution notes the usage at session start when no reading is stored', REDISTRIBUTION, async ($, on) => {
   mock.clock(on, { now: FRIDAY_15 })
   const stored = store(on)
